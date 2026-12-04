@@ -7,7 +7,7 @@ A core requirement was that the model understands the intention behind a gesture
 > **Note:** This is a case study of a professional project. The source code, data, trained models, and detailed results are proprietary and are not included here. This repository describes the component and how it was built. Further details can be discussed on request.
 
 <p align="center">
-  <img src="assets/demo_preview.jpeg" alt="Gesture recognition preview" height="400">
+  <img src="assets/demo_preview.gif" alt="Gesture recognition preview" height="400">
 </p>
 <p align="center">
   <em>Example of hand tracking and gesture recognition in use.</em>
