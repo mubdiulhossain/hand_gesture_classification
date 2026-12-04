@@ -2,12 +2,10 @@
 
 A temporal deep learning pipeline, built end to end, for recognizing dynamic hand gestures (swipes, zoom, circle, and more) from camera-based hand tracking on desktop and mobile devices. The resulting model tells the company's hardware and application which gesture the user performed, which makes it possible to control the hardware with hand movements alone.
 
-A core requirement was that the model understands the intention behind a gesture, not just the raw hand movement. Different users perform the same gesture differently: some move the whole hand, others mainly move their fingers. To generalize across these styles, a finger and motion aware temporal convolutional network (TCN) was designed.
-
 > **Note:** This is a case study of a professional project. The source code, data, trained models, and detailed results are proprietary and are not included here. This repository describes the component and how it was built. Further details can be discussed on request.
 
 <p align="center">
-  <img src="assets/demo_preview.gif" alt="Gesture recognition preview" height="400">
+  <img src="assets/demo_preview.gif" alt="Gesture recognition preview" height="700">
 </p>
 <p align="center">
   <em>Example of hand tracking and gesture recognition in use.</em>
@@ -16,6 +14,8 @@ A core requirement was that the model understands the intention behind a gesture
 ## Overview
 
 Gesture-controlled applications often depend on single static poses or device-specific sensors. This project takes a different approach: track the hand as a sequence of landmarks over time and classify the *motion*, so a swipe, a zoom, or a circle is recognized as a complete command. These kind of custom data are not publicly available. That's why the data was engineered from scratch and collected for training.
+
+A core requirement was that the model understands the intention behind a gesture, not just the raw hand movement. Different users perform the same gesture differently: some move the whole hand, others mainly move their fingers. To generalize across these styles, a finger and motion aware temporal convolutional network (TCN) was designed.
 
 The trained models were delivered to the company and integrated into its own application, where they form one part of the larger product.
 
@@ -49,10 +49,10 @@ Hand movement data was collected with a guided collection tool: participants wer
 4. Every attempt is then passed to human review (see stage 2).
 
 **Dataset**
-- **Devices:** 4 device types (desktop, two mobile phone platforms, and an embedded board)
+- **Devices:** 4 device types: desktop webcam, mobile phone, RV1103 and JLE camera module (Production input source)
+- **FPS:** data collected at 30 fps and resampled at 10 fps during training as production camera runs at 10 fps.
 - **Size:** about 17,900 reviewed device views
-- **Classes:** 9 gesture commands plus a no-gesture class
-- **Balance:** about 5,200 gesture views and about 12,700 negative views (no-gesture plus static hand poses, which are deliberately treated as negatives so the model focuses on motion)
+- **Classes:** 9 dynamic and 5 static gesture commands with no-gesture class.
 
 ## 2. Curation and review
 
