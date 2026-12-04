@@ -1,6 +1,8 @@
 # Dynamic Hand Gesture Classification
 
-A temporal deep learning pipeline, built end to end, for recognizing custom dynamic hand gestures (swipes, zoom, circle, and more) from camera-based hand tracking on desktop and mobile devices. The resulting custom gesture model tells the company's application which gesture the user just performed, which makes it possible to control the hardware with hand movements alone.
+A temporal deep learning pipeline, built end to end, for recognizing dynamic hand gestures (swipes, zoom, circle, and more) from camera-based hand tracking on desktop and mobile devices. The resulting model tells the company's hardware and application which gesture the user performed, which makes it possible to control the hardware with hand movements alone.
+
+A core requirement was that the model understands the intention behind a gesture, not just the raw hand movement. Different users perform the same gesture differently: some move the whole hand, others mainly move their fingers. To generalize across these styles, a finger and motion aware temporal convolutional network (TCN) was designed.
 
 > **Note:** This is a case study of a professional project. The source code, data, trained models, and detailed results are proprietary and are not included here. This repository describes the component and how it was built. Further details can be discussed on request.
 
@@ -13,7 +15,7 @@ A temporal deep learning pipeline, built end to end, for recognizing custom dyna
 
 ## Overview
 
-Gesture-controlled applications often depend on single static poses or device-specific sensors. This project takes a different approach: track the hand as a sequence of landmarks over time and classify the *motion*, so a swipe, a zoom, or a circle is recognized as a complete command.
+Gesture-controlled applications often depend on single static poses or device-specific sensors. This project takes a different approach: track the hand as a sequence of landmarks over time and classify the *motion*, so a swipe, a zoom, or a circle is recognized as a complete command. These kind of custom data are not publicly available. That's why the data was engineered from scratch and collected for training.
 
 The trained models were delivered to the company and integrated into its own application, where they form one part of the larger product.
 
@@ -38,11 +40,19 @@ The pipeline has five stages. Problems found in later stages feed back into earl
 
 ## 1. Data collection
 
-Hand movement data was collected with a guided collection tool and recorded from multiple devices at the same time.
+Hand movement data was collected with a guided collection tool: participants were prompted to perform each gesture, and several devices recorded the same attempt at the same time.
 
-- **Devices:** desktop, mobile phones, and an embedded board
-- **Size:** thousands of recorded samples from multiple participants
-- **Content:** gesture samples plus background (no-gesture) samples, so the model also learns what *not* to react to
+**Process**
+1. A participant performs a prompted gesture in front of the cameras.
+2. Each device tracks the hand and records timestamped 21-point hand landmarks, so every attempt is stored as a synchronized set of views, one per device.
+3. Background activity with no gesture is recorded and archived separately, so the model also learns what *not* to react to.
+4. Every attempt is then passed to human review (see stage 2).
+
+**Dataset**
+- **Devices:** 4 device types (desktop, two mobile phone platforms, and an embedded board)
+- **Size:** about 17,900 reviewed device views
+- **Classes:** 9 gesture commands plus a no-gesture class
+- **Balance:** about 5,200 gesture views and about 12,700 negative views (no-gesture plus static hand poses, which are deliberately treated as negatives so the model focuses on motion)
 
 ## 2. Curation and review
 
@@ -53,7 +63,7 @@ Hand movement data was collected with a guided collection tool and recorded from
 ## 3. Training
 
 - A **temporal neural network** (PyTorch) trained to classify hand motion over time.
-- **Recognized gestures:** move up, move down, move left, move right, zoom in, zoom out, circle, follow lock, follow unlock, plus a no-gesture class.
+- **Recognized gestures:** Dynamic: move up, move down, move left, move right, zoom in, zoom out, circle, follow lock, follow unlock. Static: Victory, Like, Ok, Fist, Call. Plus a no-gesture class. All classes are temporal 10 fps landmark data.
 - Evaluated on participants the model never saw during training, so scores reflect real use rather than memorized individuals.
 - Reproducible runs: each result can be traced back to its exact dataset and settings.
 
